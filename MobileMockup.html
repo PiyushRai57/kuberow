@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuberow - Mobile App Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .app-screen {
+            display: none;
+        }
+        .app-screen.active {
+            display: block;
+        }
+        .nav-item.active svg {
+            color: #16a34a; /* Green-600 */
+        }
+        .nav-item.active span {
+            color: #16a34a; /* Green-600 */
+        }
+        /* Custom scrollbar for chat */
+        .chat-box::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-box::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <!-- Mobile App Frame -->
+    <div class="w-full max-w-sm mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-gray-800" style="height: 85vh;">
+        <div class="h-full flex flex-col">
+            <!-- Top Bar -->
+            <header class="bg-white p-4 flex justify-between items-center border-b z-10 shadow-sm">
+                <div>
+                    <h1 class="text-xl font-bold text-amber-600" data-key="app_title">Kuberow</h1>
+                </div>
+                <div class="relative">
+                    <select id="language-switcher" onchange="changeLanguage(this.value)" class="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block w-full p-2">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी</option>
+                        <option value="gu">ગુજરાતી</option>
+                    </select>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto bg-gray-50 pb-20">
+                <!-- Screen 1: Home / Dashboard -->
+                <div id="home-screen" class="app-screen active p-4 space-y-6">
+                    <!-- Total Investment Value -->
+                    <section>
+                        <div class="bg-gradient-to-br from-green-600 to-green-800 text-white p-5 rounded-xl shadow-lg">
+                            <p class="text-sm opacity-80" data-key="total_investments">Total Investments</p>
+                            <p class="text-3xl font-bold mt-1">₹1,25,430.00</p>
+                            <p class="text-sm font-medium mt-2 text-green-200">+₹812.50 (+0.65%) <span class="opacity-80" data-key="today">Today</span></p>
+                        </div>
+                    </section>
+
+                    <!-- Feature 1: Latest News -->
+                    <section>
+                        <h2 class="text-lg font-semibold text-gray-800 mb-3" data-key="latest_news">Latest News</h2>
+                        <div class="space-y-3">
+                            <div class="bg-white p-3 rounded-lg shadow-sm flex items-start space-x-3">
+                                <img src="https://placehold.co/80x80/E2E8F0/4A5568?text=NEWS" class="w-16 h-16 rounded-md object-cover">
+                                <div>
+                                    <h3 class="font-semibold text-sm">Market hits all-time high amidst positive global cues.</h3>
+                                    <p class="text-xs text-gray-500 mt-1">Experts suggest cautious optimism for retail investors.</p>
+                                </div>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg shadow-sm flex items-start space-x-3">
+                                <img src="https://placehold.co/80x80/E2E8F0/4A5568?text=RBI" class="w-16 h-16 rounded-md object-cover">
+                                <div>
+                                    <h3 class="font-semibold text-sm">RBI keeps repo rate unchanged, prioritizing growth.</h3>
+                                    <p class="text-xs text-gray-500 mt-1">Impact on fixed deposits and loan EMIs discussed.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Feature 3: Social Investing Trends -->
+                    <section>
+                        <h2 class="text-lg font-semibold text-gray-800 mb-3" data-key="community_trends">Community Trends</h2>
+                        <div id="community-trends-card" class="bg-green-50 border border-green-200 p-4 rounded-lg shadow-sm cursor-pointer hover:bg-green-100 transition">
+                            <div class="flex items-center space-x-3 text-green-800">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                                <h3 class="font-semibold" data-key="investor_profile_match">Investors Like You in Lucknow</h3>
+                            </div>
+                            <p class="text-sm text-green-700 mt-2" data-key="trend_details">
+                                <strong>72%</strong> are increasing their SIPs in Technology Sector funds this month.
+                            </p>
+                            <span class="text-xs text-green-600 font-semibold mt-2 block" data-key="view_details_link">View Details &rarr;</span>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Screen 2: Invest -->
+                <div id="invest-screen" class="app-screen p-4">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4" data-key="discover_funds">Discover Funds</h2>
+                    <div class="space-y-4">
+                        <!-- Top Funds Card -->
+                        <div class="bg-white p-4 rounded-lg shadow-sm border">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">Quant Small Cap Fund</h3>
+                                    <p class="text-xs text-gray-500">Equity - Small Cap</p>
+                                </div>
+                                <span class="text-sm font-bold text-green-600">45.2% (1Y)</span>
+                            </div>
+                            <div class="border-t my-3"></div>
+                            <div class="flex items-center space-x-2 text-xs text-gray-600">
+                                <i data-lucide="users" class="w-4 h-4 text-green-700 flex-shrink-0"></i>
+                                <span data-key="community_action_1"><strong>68%</strong> of high risk investors in Lucknow started a SIP this month.</span>
+                            </div>
+                             <div class="mt-3 flex justify-between items-center text-xs">
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full font-medium" data-key="risk_high">High Risk</span>
+                                <button class="bg-green-600 text-white font-semibold py-2 px-4 rounded-full" data-key="start_sip_button">Start SIP</button>
+                            </div>
+                        </div>
+                         <!-- SIP Card -->
+                        <div class="bg-white p-4 rounded-lg shadow-sm border">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">Parag Parikh Flexi Cap</h3>
+                                    <p class="text-xs text-gray-500">Equity - Flexi Cap</p>
+                                </div>
+                                <span class="text-sm font-bold text-green-600">38.7% (1Y)</span>
+                            </div>
+                            <div class="border-t my-3"></div>
+                            <div class="flex items-center space-x-2 text-xs text-gray-600">
+                                <i data-lucide="trending-up" class="w-4 h-4 text-green-700 flex-shrink-0"></i>
+                                <span data-key="community_action_2"><strong>74%</strong> of moderate risk investors are increasing their SIP amount.</span>
+                            </div>
+                             <div class="mt-3 flex justify-between items-center text-xs">
+                                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full font-medium" data-key="risk_moderate">Moderate Risk</span>
+                                <button class="bg-green-600 text-white font-semibold py-2 px-4 rounded-full" data-key="start_sip_button">Start SIP</button>
+                            </div>
+                        </div>
+                         <!-- Top Funds Card -->
+                        <div class="bg-white p-4 rounded-lg shadow-sm border">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">ICICI Prudential Bluechip</h3>
+                                    <p class="text-xs text-gray-500">Equity - Large Cap</p>
+                                </div>
+                                <span class="text-sm font-bold text-green-600">25.1% (1Y)</span>
+                            </div>
+                            <div class="border-t my-3"></div>
+                            <div class="flex items-center space-x-2 text-xs text-gray-600">
+                                <i data-lucide="star" class="w-4 h-4 text-green-700 flex-shrink-0"></i>
+                                <span data-key="community_action_3">A popular choice for first-time low risk investors in your city.</span>
+                            </div>
+                             <div class="mt-3 flex justify-between items-center text-xs">
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full font-medium" data-key="risk_low">Low Risk</span>
+                                <button class="bg-green-600 text-white font-semibold py-2 px-4 rounded-full" data-key="start_sip_button">Start SIP</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Screen 3: Goals -->
+                <div id="goals-screen" class="app-screen p-4">
+                     <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-gray-800" data-key="your_goals">Your Goals</h2>
+                        <button id="create-goal-btn" class="bg-green-600 text-white font-semibold py-2 px-4 rounded-full text-sm flex items-center space-x-1">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span data-key="new_goal_button">New Goal ✨</span>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <!-- Goal Item -->
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-semibold">🏖️ Dream Vacation</span>
+                                <span class="text-gray-600">₹75,000 / ₹2,00,000</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                                <div class="bg-blue-500 h-2.5 rounded-full" style="width: 37%"></div>
+                            </div>
+                        </div>
+                         <!-- Goal Item -->
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-semibold">🎓 Child's Education</span>
+                                <span class="text-gray-600">₹4,50,000 / ₹10,00,000</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                                <div class="bg-yellow-500 h-2.5 rounded-full" style="width: 45%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <section class="mt-6">
+                         <h2 class="text-lg font-semibold text-gray-800 mb-3" data-key="invest_as_you_spend_title">Invest As You Spend</h2>
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <div class="flex justify-between items-center">
+                                <span class="font-medium" data-key="enable_feature">Enable this feature</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                  <input type="checkbox" value="" class="sr-only peer" checked>
+                                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
+                                </label>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2" data-key="feature_desc">Automatically rounds up your online payments and invests the difference.</p>
+                            <div class="mt-4">
+                                <h3 class="font-semibold text-sm mb-2" data-key="your_growth">Your Growth</h3>
+                                <canvas id="growthChart"></canvas>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Screen 4: AI Advisor -->
+                <div id="ai-screen" class="app-screen flex flex-col h-full p-4">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-2" data-key="ai_advisor_title">✨ FinAI Advisor</h2>
+                    <div id="chat-box" class="chat-box flex-1 bg-white rounded-lg p-3 space-y-4 overflow-y-auto border">
+                        <!-- Initial Message -->
+                         <div class="flex">
+                            <div class="bg-green-600 text-white p-3 rounded-lg max-w-xs">
+                                <p class="text-sm" data-key="ai_welcome">Hello Akash! I'm your AI-powered financial assistant. How can I help you plan your investments today?</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-4">
+                        <div class="flex items-center border rounded-full p-1 bg-white">
+                            <input id="chat-input" type="text" placeholder="Ask me anything..." class="w-full bg-transparent border-none focus:ring-0 px-3 text-sm">
+                            <button id="send-btn" class="bg-green-600 text-white p-2 rounded-full">
+                                <i data-lucide="send" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Screen 5: Profile & Settings -->
+                <div id="profile-screen" class="app-screen p-4 space-y-6">
+                    <!-- Section 1: User Profile -->
+                    <section class="bg-white p-4 rounded-lg shadow-sm">
+                        <!-- User Info -->
+                        <div class="flex items-center space-x-4">
+                            <img src="https://placehold.co/80x80/E2E8F0/4A5568?text=AS" class="w-20 h-20 rounded-full object-cover border-4 border-white shadow-md flex-shrink-0">
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-800">Akash Singh</h2>
+                                <p class="text-sm text-gray-600" data-key="profession">Software Engineer, Age 28</p>
+                                <p class="text-sm text-gray-500">Lucknow, UP</p>
+                            </div>
+                        </div>
+                        <!-- Stats -->
+                        <div class="mt-4 grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase font-semibold" data-key="total_net_worth">Total Net Worth</p>
+                                <p class="font-bold text-lg text-gray-800">₹4,80,500</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase font-semibold" data-key="profile_risk">Risk Profile</p>
+                                <p class="font-bold text-lg text-yellow-700" data-key="risk_moderate">Moderate</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section 2: FinAI Advisor -->
+                     <section>
+                        <h2 class="text-lg font-semibold text-gray-800 mb-3" data-key="ai_advisor_title">✨ FinAI Advisor</h2>
+                        <div class="bg-white p-4 rounded-lg shadow-sm text-center">
+                             <p class="text-sm text-gray-600" data-key="ai_promo_text">Have questions about your portfolio or market trends? Get instant answers from your personal AI assistant.</p>
+                             <button onclick="showScreen('ai-screen')" class="mt-3 bg-green-600 text-white font-semibold py-2 px-4 rounded-full inline-flex items-center space-x-2" data-key="ask_ai_button">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>Ask FinAI</span>
+                             </button>
+                        </div>
+                    </section>
+
+                    <!-- Section 3: Your Wealth Partner -->
+                    <section>
+                         <h2 class="text-lg font-semibold text-gray-800 mb-3" data-key="your_wealth_partner">Your Wealth Partner</h2>
+                        <div class="bg-white p-4 rounded-lg shadow-sm flex items-center space-x-4">
+                           <img src="https://placehold.co/80x80/E2E8F0/4A5568?text=CA" class="w-16 h-16 rounded-full object-cover">
+                           <div>
+                                <h3 class="font-semibold">Ramesh Gupta, CA</h3>
+                                <p class="text-sm text-gray-600">Certified Wealth Partner</p>
+                                <button class="mt-2 text-sm bg-green-100 text-green-700 font-semibold py-1 px-3 rounded-full flex items-center space-x-1">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                    <span data-key="chat_button">Chat</span>
+                                </button>
+                           </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+            
+            <!-- Bottom Navigation -->
+            <nav class="absolute bottom-0 w-full max-w-sm bg-white border-t-2 border-gray-100 rounded-b-3xl">
+                <div class="flex justify-around py-2">
+                    <button onclick="showScreen('home-screen')" class="nav-item active flex flex-col items-center text-gray-500 p-2">
+                        <i data-lucide="home"></i>
+                        <span class="text-xs mt-1" data-key="nav_home">Home</span>
+                    </button>
+                    <button onclick="showScreen('invest-screen')" class="nav-item flex flex-col items-center text-gray-500 p-2">
+                        <i data-lucide="bar-chart-2"></i>
+                        <span class="text-xs mt-1" data-key="nav_invest">Invest</span>
+                    </button>
+                    <button onclick="showScreen('goals-screen')" class="nav-item flex flex-col items-center text-gray-500 p-2">
+                        <i data-lucide="target"></i>
+                        <span class="text-xs mt-1" data-key="nav_goals">Goals</span>
+                    </button>
+                    <button onclick="showScreen('ai-screen')" class="nav-item flex flex-col items-center text-gray-500 p-2">
+                        <i data-lucide="sparkles"></i>
+                        <span class="text-xs mt-1" data-key="nav_ai">AI Advisor</span>
+                    </button>
+                    <button onclick="showScreen('profile-screen')" class="nav-item flex flex-col items-center text-gray-500 p-2">
+                        <i data-lucide="user"></i>
+                        <span class="text-xs mt-1" data-key="nav_profile">Profile</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- Community Trends Modal -->
+    <div id="trends-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-lg p-6 w-full max-w-sm">
+             <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-gray-800" data-key="trends_title">Trends in Lucknow</h2>
+                <button id="close-trends-btn" class="text-gray-500 hover:text-gray-800">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+             </div>
+             <div class="space-y-4">
+                <div>
+                    <h3 class="font-semibold text-gray-700" data-key="trending_funds">🔥 Trending Funds</h3>
+                    <p class="text-xs text-gray-500 mb-2" data-key="trending_funds_desc">Most started SIPs by investors with a moderate risk profile.</p>
+                    <ul class="text-sm space-y-1 text-gray-800">
+                        <li>1. Parag Parikh Flexi Cap Fund</li>
+                        <li>2. Quant Small Cap Fund</li>
+                        <li>3. HDFC Mid-Cap Opportunities Fund</li>
+                    </ul>
+                </div>
+                <div class="border-t pt-4">
+                    <h3 class="font-semibold text-gray-700" data-key="sector_spotlight">📊 Sector Spotlight</h3>
+                    <p class="text-xs text-gray-500 mb-2" data-key="sector_spotlight_desc">Top sectors where new investments are flowing.</p>
+                    <div class="w-full bg-gray-200 rounded-full h-4">
+                      <div class="bg-blue-500 h-4 rounded-l-full text-white text-xs text-center" style="width: 45%">IT</div>
+                      <div class="bg-green-500 h-4 text-white text-xs text-center" style="width: 30%; float: left;">Banking</div>
+                      <div class="bg-yellow-500 h-4 rounded-r-full text-white text-xs text-center" style="width: 25%; float: left;">Pharma</div>
+                    </div>
+                </div>
+                 <div class="border-t pt-4">
+                    <h3 class="font-semibold text-gray-700" data-key="goal_focus">🎯 Top Goal Focus</h3>
+                    <p class="text-sm text-gray-800" data-key="goal_focus_desc">Most common goal created this month: <strong>Child's Education</strong>.</p>
+                </div>
+             </div>
+        </div>
+    </div>
+
+    <!-- Goal Creation Modal -->
+    <div id="goal-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-lg p-6 w-full max-w-sm">
+                    <h2 class="text-lg font-bold mb-4" data-key="create_new_goal">Create New Goal</h2>
+             <form id="goal-form" class="space-y-4">
+                 <div>
+                     <label for="goal_name_input" class="text-sm font-medium" data-key="goal_name">Goal Name (e.g., New Car)</label>
+                     <input id="goal_name_input" type="text" class="mt-1 w-full border-gray-300 rounded-md shadow-sm" required>
+                 </div>
+                 <div>
+                     <label for="target_amount_input" class="text-sm font-medium" data-key="target_amount">Target Amount (₹)</label>
+                     <input id="target_amount_input" type="number" class="mt-1 w-full border-gray-300 rounded-md shadow-sm" required>
+                 </div>
+                  <div>
+                     <label for="time_period_input" class="text-sm font-medium" data-key="time_period">Time Period (Years)</label>
+                     <input id="time_period_input" type="range" min="1" max="20" value="5" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                 </div>
+                 <div>
+                    <h3 class="text-sm font-medium mb-2" data-key="risk_profile">Risk Profile</h3>
+                    <div class="flex space-x-4">
+                        <label class="flex items-center">
+                            <input type="radio" name="risk" class="form-radio text-green-600">
+                            <span class="ml-2 text-sm" data-key="risk_low">Low</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="risk" class="form-radio text-green-600" checked>
+                            <span class="ml-2 text-sm" data-key="risk_moderate">Moderate</span>
+                        </label>
+                         <label class="flex items-center">
+                            <input type="radio" name="risk" class="form-radio text-green-600" value="High">
+                            <span class="ml-2 text-sm" data-key="risk_high">High</span>
+                        </label>
+                    </div>
+                 </div>
+                 <div class="flex justify-end space-x-2 pt-4">
+                    <button type="button" id="cancel-goal-btn" class="bg-gray-200 text-gray-800 px-4 py-2 rounded-md" data-key="cancel_button">Cancel</button>
+                    <button type="button" id="get-ai-plan-btn" class="bg-green-600 text-white px-4 py-2 rounded-md" data-key="get_ai_plan_button">Get AI Plan ✨</button>
+                 </div>
+             </form>
+        </div>
+    </div>
+
+    <!-- AI Plan Modal -->
+    <div id="ai-plan-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-lg p-6 w-full max-w-sm">
+             <h2 class="text-lg font-bold mb-4" data-key="ai_plan_title">✨ Your AI-Generated Plan</h2>
+             <div id="ai-plan-content" class="text-sm text-gray-700">
+                <!-- AI content will be injected here -->
+             </div>
+             <div class="flex justify-end space-x-2 pt-4">
+                <button type="button" id="back-to-goal-btn" class="bg-gray-200 text-gray-800 px-4 py-2 rounded-md" data-key="back_button">Back to Edit</button>
+                <button type="button" id="save-plan-btn" class="bg-green-600 text-white px-4 py-2 rounded-md" data-key="save_goal_and_plan_button">Save Goal</button>
+             </div>
+        </div>
+    </div>
+
+
+    <script>
+        lucide.createIcons();
+
+        const screens = document.querySelectorAll('.app-screen');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        function showScreen(screenId) {
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('onclick').includes(screenId)) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        // --- Chart.js for Growth Visualization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Investment Growth (₹)',
+                        data: [50, 80, 120, 180, 250, 350],
+                        fill: true,
+                        backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                        borderColor: 'rgb(22, 163, 74)',
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { mode: 'index', intersect: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        });
+
+        // --- Community Trends Modal Logic ---
+        const trendsModal = document.getElementById('trends-modal');
+        const communityTrendsCard = document.getElementById('community-trends-card');
+        const closeTrendsBtn = document.getElementById('close-trends-btn');
+
+        communityTrendsCard.addEventListener('click', () => {
+            trendsModal.classList.remove('hidden');
+            trendsModal.classList.add('flex');
+        });
+
+        closeTrendsBtn.addEventListener('click', () => {
+            trendsModal.classList.add('hidden');
+            trendsModal.classList.remove('flex');
+        });
+        
+        // --- Goal Modal Logic ---
+        const goalModal = document.getElementById('goal-modal');
+        const createGoalBtn = document.getElementById('create-goal-btn');
+        const cancelGoalBtn = document.getElementById('cancel-goal-btn');
+        const goalForm = document.getElementById('goal-form');
+        const getAiPlanBtn = document.getElementById('get-ai-plan-btn');
+        const aiPlanModal = document.getElementById('ai-plan-modal');
+        const backToGoalBtn = document.getElementById('back-to-goal-btn');
+        const savePlanBtn = document.getElementById('save-plan-btn');
+        const aiPlanContent = document.getElementById('ai-plan-content');
+
+
+        createGoalBtn.addEventListener('click', () => {
+            goalForm.reset();
+            goalModal.classList.remove('hidden');
+            goalModal.classList.add('flex');
+        });
+
+        function closeGoalModals() {
+            goalModal.classList.add('hidden');
+            goalModal.classList.remove('flex');
+            aiPlanModal.classList.add('hidden');
+            aiPlanModal.classList.remove('flex');
+        }
+
+        cancelGoalBtn.addEventListener('click', closeGoalModals);
+        backToGoalBtn.addEventListener('click', () => {
+             aiPlanModal.classList.add('hidden');
+             aiPlanModal.classList.remove('flex');
+             goalModal.classList.remove('hidden');
+             goalModal.classList.add('flex');
+        });
+        savePlanBtn.addEventListener('click', () => {
+            // In a real app, save the goal and plan.
+            closeGoalModals();
+        });
+        
+        getAiPlanBtn.addEventListener('click', async () => {
+            if (goalForm.checkValidity()) {
+                const goalName = document.getElementById('goal_name_input').value;
+                const targetAmount = document.getElementById('target_amount_input').value;
+                const timePeriod = document.getElementById('time_period_input').value;
+                const riskProfile = document.querySelector('input[name="risk"]:checked').value;
+
+                goalModal.classList.add('hidden');
+                aiPlanModal.classList.remove('hidden');
+                aiPlanModal.classList.add('flex');
+                
+                const generatingPlanText = translations[document.getElementById('language-switcher').value]?.generating_plan || 'Generating your personalized plan...';
+                aiPlanContent.innerHTML = `<div class="flex items-center justify-center p-4"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div><p class="ml-3">${generatingPlanText}</p></div>`;
+
+                const plan = await getAiGoalPlan(goalName, targetAmount, timePeriod, riskProfile);
+                aiPlanContent.innerHTML = plan;
+
+            } else {
+                goalForm.reportValidity();
+            }
+        });
+
+
+        // --- AI Chat Logic ---
+        const chatBox = document.getElementById('chat-box');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        
+        async function getAiGoalPlan(goalName, targetAmount, timePeriod, riskProfile) {
+            const prompt = `As a financial advisor for a user in a Tier 2 city in India, create a simple investment suggestion for the following goal: Goal: ${goalName}, Target Amount: ₹${targetAmount}, Timeframe: ${timePeriod} years, Risk Profile: ${riskProfile}. Suggest 1-2 mutual fund types (e.g., 'Large Cap', 'Flexi Cap', 'Hybrid') and a calculated monthly SIP amount. Keep the explanation simple, in about 3-4 short sentences, and format the output using simple HTML like <strong> and <p> tags. Start with a friendly opening.`;
+
+            const apiKey = ""; // Provided by the environment
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const payload = {
+              contents: [{ parts: [{ text: prompt }] }],
+            };
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status}`);
+                }
+                const result = await response.json();
+                return result.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error("API Error:", error);
+                return "<p>I'm having trouble creating a plan right now. Please check your connection and try again.</p>";
+            }
+        }
+
+        async function getAiResponse(prompt) {
+            const apiKey = ""; // Provided by the environment
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const payload = {
+              contents: [{ parts: [{ text: prompt }] }],
+              systemInstruction: {
+                parts: [{
+                  text: "You are a friendly financial advisor for a user in a Tier 2 city in India named 'FinAI'. Your goal is to democratize wealth creation. Keep responses concise, helpful, and easy to understand for a beginner investor. Avoid complex financial jargon where possible. Communicate in a supportive and encouraging tone."
+                }]
+              }
+            };
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                 if (!response.ok) {
+                    throw new Error(`API error: ${response.status}`);
+                }
+                const result = await response.json();
+                return result.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error("API Error:", error);
+                return "I'm having trouble connecting right now. Please try again later.";
+            }
+        }
+
+        async function handleSendMessage() {
+            const userMessage = chatInput.value.trim();
+            if (!userMessage) return;
+
+            // Display user message
+            const userMessageDiv = document.createElement('div');
+            userMessageDiv.className = 'flex justify-end';
+            userMessageDiv.innerHTML = `<div class="bg-gray-200 text-gray-800 p-3 rounded-lg max-w-xs"><p class="text-sm">${userMessage}</p></div>`;
+            chatBox.appendChild(userMessageDiv);
+            chatInput.value = '';
+
+            // Display typing indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'flex';
+            typingDiv.innerHTML = `<div class="bg-green-600 text-white p-3 rounded-lg max-w-xs"><p class="text-sm italic">FinAI is typing...</p></div>`;
+            chatBox.appendChild(typingDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Get and display AI response
+            const aiMessage = await getAiResponse(userMessage);
+            
+            document.getElementById('typing-indicator').remove();
+            
+            const aiMessageDiv = document.createElement('div');
+            aiMessageDiv.className = 'flex';
+            aiMessageDiv.innerHTML = `<div class="bg-green-600 text-white p-3 rounded-lg max-w-xs"><p class="text-sm">${aiMessage}</p></div>`;
+            chatBox.appendChild(aiMessageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+        
+        sendBtn.addEventListener('click', handleSendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleSendMessage();
+            }
+        });
+
+        // --- Language Switcher ---
+        const translations = {
+             en: {
+                app_title: "Kuberow", welcome_message: "Welcome, Akash!", latest_news: "Latest News", community_trends: "Community Trends",
+                total_investments: "Total Investments", today: "Today",
+                investor_profile_match: "Investors Like You in Lucknow", trend_details: "<strong>72%</strong> are increasing their SIPs in Technology Sector funds this month.",
+                view_details_link: "View Details &rarr;",
+                invest_as_you_spend_title: "Invest As You Spend", spare_change_title: "Grow your spare change!", spare_change_desc: "Automatically invest the round-up from your daily spends.",
+                learn_more_button: "Learn More", discover_funds: "Discover Funds", risk_high: "High Risk", risk_moderate: "Moderate Risk", risk_low: "Low Risk",
+                start_sip_button: "Start SIP", your_goals: "Your Goals", new_goal_button: "New Goal ✨", ai_advisor_title: "✨ FinAI Advisor", ai_welcome: "Hello Akash! I'm your AI-powered financial assistant. How can I help you plan your investments today?",
+                enable_feature: "Enable this feature", feature_desc: "Automatically rounds up your online payments and invests the difference.",
+                your_growth: "Your Growth", your_wealth_partner: "Your Wealth Partner", chat_button: "Chat",
+                nav_home: "Home", nav_invest: "Invest", nav_goals: "Goals", nav_ai: "AI Advisor", nav_profile: "Profile",
+                trends_title: "Trends in Lucknow", trending_funds: "🔥 Trending Funds", trending_funds_desc: "Most started SIPs by investors with a moderate risk profile.",
+                sector_spotlight: "📊 Sector Spotlight", sector_spotlight_desc: "Top sectors where new investments are flowing.",
+                goal_focus: "🎯 Top Goal Focus", goal_focus_desc: "Most common goal created this month: <strong>Child's Education</strong>.",
+                create_new_goal: "Create New Goal", goal_name: "Goal Name (e.g., New Car)", target_amount: "Target Amount (₹)",
+                time_period: "Time Period (Years)", risk_profile: "Risk Profile", cancel_button: "Cancel", 
+                get_ai_plan_button: "Get AI Plan ✨", ai_plan_title: "✨ Your AI-Generated Plan", generating_plan: "Generating your personalized plan...",
+                back_button: "Back to Edit", save_goal_and_plan_button: "Save Goal",
+                community_action_1: "<strong>68%</strong> of high risk investors in Lucknow started a SIP this month.",
+                community_action_2: "<strong>74%</strong> of moderate risk investors are increasing their SIP amount.",
+                community_action_3: "A popular choice for first-time low risk investors in your city.",
+                profile_risk: "Risk Profile",
+                profession: "Software Engineer, Age 28",
+                total_net_worth: "Total Net Worth",
+                ai_promo_text: "Have questions about your portfolio or market trends? Get instant answers from your personal AI assistant.",
+                ask_ai_button: "Ask FinAI"
+            },
+            hi: {
+                app_title: "कुबेरो", welcome_message: "स्वागत है, आकाश!", latest_news: "नवीनतम समाचार", community_trends: "सामुदायिक रुझान",
+                total_investments: "कुल निवेश", today: "आज",
+                investor_profile_match: "लखनऊ में आप जैसे निवेशक", trend_details: "<strong>72%</strong> इस महीने टेक्नोलॉजी सेक्टर फंड में अपनी एसआईपी बढ़ा रहे हैं।",
+                view_details_link: "विवरण देखें &rarr;",
+                invest_as_you_spend_title: "खर्च के साथ निवेश करें", spare_change_title: "अपने छोटे पैसे बढ़ाएँ!", spare_change_desc: "अपने दैनिक खर्चों से राउंड-अप स्वचालित रूप से निवेश करें।",
+                learn_more_button: "और जानें", discover_funds: "फंड खोजें", risk_high: "उच्च जोखिम", risk_moderate: "मध्यम जोखिम", risk_low: "कम जोखिम",
+                start_sip_button: "एसआईपी शुरू करें", your_goals: "आपके लक्ष्य", new_goal_button: "नया लक्ष्य ✨", ai_advisor_title: "✨ फिनएआई सलाहकार", ai_welcome: "नमस्ते आकाश! मैं आपका एआई-संचालित वित्तीय सहायक हूं। आज मैं आपके निवेश की योजना बनाने में कैसे मदद कर सकता हूं?",
+                enable_feature: "यह सुविधा सक्षम करें", feature_desc: "आपके ऑनलाइन भुगतानों को स्वचालित रूप से राउंड अप करता है और अंतर का निवेश करता है।",
+                your_growth: "आपकी वृद्धि", your_wealth_partner: "आपके धन भागीदार", chat_button: "चैट",
+                nav_home: "होम", nav_invest: "निवेश", nav_goals: "लक्ष्य", nav_ai: "एआई सलाहकार", nav_profile: "प्रोफ़ाइल",
+                trends_title: "लखनऊ में रुझान", trending_funds: "🔥 ट्रेंडिंग फंड", trending_funds_desc: "मध्यम जोखिम प्रोफाइल वाले निवेशकों द्वारा सबसे अधिक शुरू की गई एसआईपी।",
+                sector_spotlight: "📊 सेक्टर स्पॉटलाइट", sector_spotlight_desc: "शीर्ष क्षेत्र जहां नए निवेश आ रहे हैं।",
+                goal_focus: "🎯 शीर्ष लक्ष्य फोकस", goal_focus_desc: "इस महीने बनाया गया सबसे आम लक्ष्य: <strong>बच्चे की शिक्षा</strong>।",
+                create_new_goal: "नया लक्ष्य बनाएं", goal_name: "लक्ष्य का नाम (जैसे, नई कार)", target_amount: "लक्ष्य राशि (₹)",
+                time_period: "समय अवधि (वर्ष)", risk_profile: "जोखिम प्रोफ़ाइल", cancel_button: "रद्द करें", 
+                get_ai_plan_button: "एआई योजना प्राप्त करें ✨", ai_plan_title: "✨ आपकी एआई-जनित योजना", generating_plan: "आपकी व्यक्तिगत योजना बना रहा है...",
+                back_button: "संपादित करने के लिए वापस", save_goal_and_plan_button: "लक्ष्य सहेजें",
+                community_action_1: "<strong>68%</strong> उच्च जोखिम वाले निवेशकों ने लखनऊ में इस महीने एक एसआईपी शुरू की।",
+                community_action_2: "<strong>74%</strong> मध्यम जोखिम वाले निवेशक अपनी एसआईपी राशि बढ़ा रहे हैं।",
+                community_action_3: "आपके शहर में पहली बार कम जोखिम वाले निवेशकों के लिए एक लोकप्रिय विकल्प।",
+                profile_risk: "जोखिम प्रोफ़ाइल",
+                profession: "सॉफ्टवेयर इंजीनियर, आयु 28",
+                total_net_worth: "कुल नेट वर्थ",
+                ai_promo_text: "आपके पोर्टफोलियो या बाजार के रुझानों के बारे में प्रश्न हैं? अपने व्यक्तिगत एआई सहायक से तुरंत उत्तर प्राप्त करें।",
+                ask_ai_button: "फिनएआई से पूछें"
+            },
+             gu: {
+                app_title: "કુબેરો", welcome_message: "સ્વાગત છે, આકાશ!", latest_news: "નવીનતમ સમાચાર", community_trends: "સમુદાયના વલણો",
+                total_investments: "કુલ રોકાણ", today: "આજે",
+                investor_profile_match: "લખનઉમાં તમારા જેવા રોકાણકારો", trend_details: "<strong>72%</strong> આ મહિને ટેક્નોલોજી સેક્ટર ફંડમાં તેમની SIP વધારી રહ્યા છે.",
+                view_details_link: "વિગતો જુઓ &rarr;",
+                invest_as_you_spend_title: "ખર્ચ સાથે રોકાણ કરો", spare_change_title: "તમારા નાના પૈસા વધારો!", spare_change_desc: "તમારા દૈનિક ખર્ચમાંથી રાઉન્ડ-અપ આપમેળે રોકાણ કરો.",
+                learn_more_button: "વધુ જાણો", discover_funds: "ફંડ શોધો", risk_high: "ઉચ્ચ જોખમ", risk_moderate: "મધ્યમ જોખમ", risk_low: "ઓછું જોખમ",
+                start_sip_button: "SIP શરૂ કરો", your_goals: "તમારા લક્ષ્યો", new_goal_button: "નવું લક્ષ્ય ✨", ai_advisor_title: "✨ ફિનએઆઈ સલાહકાર", ai_welcome: "નમસ્તે આકાશ! હું તમારો AI-સંચાલિત નાણાકીય સહાયક છું. આજે હું તમને તમારા રોકાણોની યોજના બનાવવામાં કેવી રીતે મદદ કરી શકું?",
+                enable_feature: "આ સુવિધા સક્ષમ કરો", feature_desc: "તમારા ઓનલાઈન ચુકવણીઓને આપમેળે રાઉન્ડ અપ કરે છે અને તફાવતનું રોકાણ કરે છે.",
+                your_growth: "તમારી વૃદ્ધિ", your_wealth_partner: "તમારા સંપત્તિ ભાગીદાર", chat_button: "ચેટ",
+                nav_home: "હોમ", nav_invest: "રોકાણ", nav_goals: "લક્ષ્યો", nav_ai: "AI સલાહકાર", nav_profile: "પ્રોફાઇલ",
+                trends_title: "લખનઉમાં વલણો", trending_funds: "🔥 ટ્રેન્ડિંગ ફંડ્સ", trending_funds_desc: "મધ્યમ જોખમ પ્રોફાઇલ ધરાવતા રોકાણકારો દ્વારા સૌથી વધુ શરૂ કરાયેલ SIP.",
+                sector_spotlight: "📊 સેક્ટર સ્પોટલાઇટ", sector_spotlight_desc: "ટોચના ક્ષેત્રો જ્યાં નવા રોકાણો આવી રહ્યા છે.",
+                goal_focus: "🎯 ટોચના લક્ષ્ય ફોકસ", goal_focus_desc: "આ મહિને બનાવેલ સૌથી સામાન્ય લક્ષ્ય: <strong>બાળકનું શિક્ષણ</strong>.",
+                create_new_goal: "નવું લક્ષ્ય બનાવો", goal_name: "લક્ષ્યનું નામ (દા.ત., નવી કાર)", target_amount: "લક્ષ્ય રકમ (₹)",
+                time_period: "સમયગાળો (વર્ષ)", risk_profile: "જોખમ પ્રોફાઇલ", cancel_button: "રદ કરો", 
+                get_ai_plan_button: "AI યોજના મેળવો ✨", ai_plan_title: "✨ તમારી AI-જનરેટેડ યોજના", generating_plan: "તમારી વ્યક્તિગત યોજના બનાવી રહ્યું છે...",
+                back_button: "ફેરફાર કરવા પાછા જાઓ", save_goal_and_plan_button: "લક્ષ્ય સાચવો",
+                community_action_1: "<strong>68%</strong> ઉચ્ચ જોખમ ધરાવતા રોકાણકારોએ આ મહિને લખનઉમાં SIP શરૂ કરી છે.",
+                community_action_2: "<strong>74%</strong> મધ્યમ જોખમ ધરાવતા રોકાણકારો તેમની SIP રકમ વધારી રહ્યા છે.",
+                community_action_3: "તમારા શહેરમાં પ્રથમ વખતના ઓછા જોખમવાળા રોકાણકારો માટે એક લોકપ્રિય પસંદગી.",
+                profile_risk: "જોખમ પ્રોફાઇલ",
+                profession: "સોફ્ટવેર એન્જિનિયર, ઉંમર 28",
+                total_net_worth: "કુલ નેટ વર્થ",
+                ai_promo_text: "તમારા પોર્ટફોલિયો અથવા બજારના વલણો વિશે પ્રશ્નો છે? તમારા વ્યક્તિગત AI સહાયક પાસેથી ત્વરિત જવાબો મેળવો.",
+                ask_ai_button: "FinAI ને પૂછો"
+            }
+        };
+
+        function changeLanguage(lang) {
+            const translation = translations[lang];
+            document.querySelectorAll('[data-key]').forEach(element => {
+                const key = element.getAttribute('data-key');
+                if (translation[key]) {
+                    element.innerHTML = translation[key];
+                }
+            });
+            lucide.createIcons(); // Re-render icons if they are part of translated content
+        }
+
+    </script>
+</body>
+</html>
+
+
+
+
+
